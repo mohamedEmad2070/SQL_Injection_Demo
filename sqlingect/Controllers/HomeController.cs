@@ -6,10 +6,8 @@ namespace sqlingect.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
-    {
-        return View();
-    }
+    // The template home page is not part of the demo, send people to the login page
+    public IActionResult Index() => RedirectToAction("Login", "Account");
 
     public IActionResult Privacy()
     {
