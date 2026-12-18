@@ -3,10 +3,6 @@
     ViewData["Title"] = "SQL Injection Login Demo";
 }
 
-<div class="alert alert-warning" role="alert">
-    <strong>Educational demo.</strong> Insecure mode is simulated; it does not execute concatenated SQL. Run locally only.
-</div>
-
 <div class="row g-4">
     <div class="col-lg-6">
         <section class="card h-100">
@@ -33,7 +29,7 @@
                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fill(&quot;' OR '1'='1' --&quot;)">Tautology</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fill(&quot;admin'&quot;)">Quote error</button>
                 </div>
-                <p class="small text-muted mt-2 mb-0">These curated outcomes are simulated in the insecure panel. The secure action checks the database using a parameterized query.</p>
+                <p class="small text-muted mt-2 mb-0">Each input is sent to the real database. The insecure action concatenates it into the SQL text, so the injection works. The secure action uses a parameterized query, so the same input is treated as plain data and fails.</p>
             </div>
         </section>
     </div>
@@ -51,8 +47,19 @@
                             <div>Role: @Model.Result.Role</div>
                         }
                     </div>
-                    <h2 class="h5">SQL and execution details</h2>
+                    <h2 class="h5">@(Model.Result.Mode == "Secure" ? "Executed SQL (parameterized)" : "Executed SQL (exactly as sent to the database)")</h2>
                     <pre class="border rounded bg-light p-3" style="white-space: pre-wrap;"><code>@Model.Result.ExecutedSql</code></pre>
+
+                    @if (Model.Result.Mode == "Secure")
+                    {
+                        <img src="~/img/secure.jpg" alt="Secure login: injection blocked"
+                             class="img-fluid rounded mt-3 d-block mx-auto" style="max-height: 320px;" />
+                    }
+                    else if (Model.Result.Mode == "Insecure" && Model.Result.Success)
+                    {
+                        <img src="~/img/insecure.jpg" alt="Insecure login: system hacked"
+                             class="img-fluid rounded mt-3 d-block mx-auto" style="max-height: 320px;" />
+                    }
                 </div>
             </section>
         }

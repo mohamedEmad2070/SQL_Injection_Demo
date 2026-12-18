@@ -18,72 +18,44 @@ public class AccountController(IConfiguration configuration) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    // ❌ INSECURE (educational simulation only; concatenated SQL is not executed)
+    // ❌ INSECURE: string concatenation, executed for real. Local demo only.
     public async Task<IActionResult> InsecureLogin(LoginViewModel model)
     {
         var username = model.Username ?? string.Empty;
         var password = model.Password ?? string.Empty;
-        var displayedSql = $"SELECT Id, Username, Role FROM InsecureUsers WHERE Username = '{username}' AND Password = '{password}'";
 
-        if (username == "admin' --" || username == "' OR '1'='1' --")
+        // الثغرة هنا: input اليوزر بيتحط مباشرة جوه نص الـ SQL
+        var sql = $"SELECT Id, Username, Role FROM InsecureUsers WHERE Username = '{username}' AND Password = '{password}'";
+
+        var result = new LoginResult
         {
-            model.Result = new LoginResult
-            {
-                Mode = "Insecure",
-                Success = true,
-                Message = "Welcome admin. This curated bypass result is simulated; no injected SQL was executed.",
-                Role = "Admin",
-                ExecutedSql = $"Illustrative concatenated SQL (not executed):\n{displayedSql}\n\nNo database query was executed for this curated simulation."
-            };
-            return View("Login", model);
-        }
+            Mode = "Insecure",
+            Success = false,
+            Message = "Invalid credentials",
+            ExecutedSql = sql
+        };
 
-        if (username == "admin'")
-        {
-            model.Result = new LoginResult
-            {
-                Mode = "Insecure",
-                Success = false,
-                Message = "Simulated SQL syntax error near the supplied quote (no SQL Server error was accessed).",
-                ExecutedSql = $"Illustrative concatenated SQL (not executed):\n{displayedSql}\n\nThe quote-error outcome is simulated; no database query was executed."
-            };
-            return View("Login", model);
-        }
-
-        const string safeLookupSql = "SELECT Id, Username, Role FROM InsecureUsers WHERE Username = @u AND Password = @p";
         try
         {
             await using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync();
-            await using var command = new SqlCommand(safeLookupSql, connection);
-            command.Parameters.AddWithValue("@u", username);
-            command.Parameters.AddWithValue("@p", password);
+            await using var command = new SqlCommand(sql, connection);
 
             await using var reader = await command.ExecuteReaderAsync();
-            var success = await reader.ReadAsync();
-            var foundUsername = success ? reader.GetString(reader.GetOrdinal("Username")) : null;
-            var role = success ? reader.GetString(reader.GetOrdinal("Role")) : null;
-
-            model.Result = new LoginResult
+            if (await reader.ReadAsync())   // أول صف بس، زي أي login عادي
             {
-                Mode = "Insecure",
-                Success = success,
-                Message = success ? $"Welcome {foundUsername}" : "Invalid credentials",
-                Role = role,
-                ExecutedSql = $"Illustrative concatenated SQL (not executed):\n{displayedSql}\n\nSafe simulation query executed:\n{safeLookupSql}\n(@u and @p were sent as parameters.)"
-            };
+                result.Success = true;
+                result.Message = $"Welcome {reader.GetString(reader.GetOrdinal("Username"))}";
+                result.Role = reader.GetString(reader.GetOrdinal("Role"));
+            }
         }
         catch (SqlException ex)
         {
-            model.Result = new LoginResult
-            {
-                Mode = "Insecure",
-                Success = false,
-                Message = ex.Message,
-                ExecutedSql = $"Illustrative concatenated SQL (not executed):\n{displayedSql}\n\nSafe simulation query attempted:\n{safeLookupSql}"
-            };
+            // الـ error الحقيقي من SQL Server (error-based injection)
+            result.Message = ex.Message;
         }
 
+        model.Result = result;
         return View("Login", model);
     }
 
