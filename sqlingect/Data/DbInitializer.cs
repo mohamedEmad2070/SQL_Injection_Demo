@@ -4,10 +4,7 @@ using Microsoft.Data.SqlClient;
 
 namespace sqlingect.Data;
 
-/// <summary>
-/// Creates the demo database, the two user tables and a few seed users.
-/// Safe to run on every startup (everything is idempotent). Development only.
-/// </summary>
+
 public static class DbInitializer
 {
     public static async Task InitializeAsync(string connectionString, ILogger logger)

@@ -30,8 +30,7 @@
                 <h2 class="h5 mt-4">Try these inputs</h2>
                 <div class="d-flex flex-wrap gap-2">
                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fill(&quot;admin' --&quot;)">Comment-based bypass</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fill(&quot;' OR '1'='1' --&quot;)">Tautology</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fill(&quot;admin'&quot;)">Quote error</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fill(&quot;' OR '1'='1' --&quot;)">Tautology</button>                 
                 </div>
                 <p class="small text-muted mt-2 mb-0">Each input is sent to the real database. The insecure action concatenates it into the SQL text, so the injection works. The secure action uses a parameterized query, so the same input is treated as plain data and fails.</p>
             </div>

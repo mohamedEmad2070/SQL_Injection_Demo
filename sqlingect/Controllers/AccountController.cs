@@ -19,19 +19,12 @@ public class AccountController(
     [HttpGet]
     public IActionResult Login() => View(new LoginViewModel());
 
-    // Used only to decide which demo image to show; it is NOT a security control.
+
     private static bool LooksLikeInjection(params string?[] inputs) =>
         inputs.Any(s => !string.IsNullOrEmpty(s) &&
                         (s.Contains('\'') || s.Contains("--") || s.Contains(';') || s.Contains("/*")));
 
-    // ---------------------------------------------------------------
-    // REGISTER: inserts the new user into BOTH tables in one transaction.
-    //  - InsecureUsers: password stored as plaintext (bad practice, on purpose)
-    //  - SecureUsers:   password stored as a salted hash (PasswordHasher)
-    // Both INSERTs are parameterized, so registration itself is not injectable;
-    // the difference shown here is how the password is stored.
-    // The role is fixed server-side (never taken from the form).
-    // ---------------------------------------------------------------
+   
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(LoginViewModel model)
@@ -116,13 +109,12 @@ public class AccountController(
     // ❌ INSECURE: string concatenation, executed for real. Local demo only.
     public async Task<IActionResult> InsecureLogin(LoginViewModel model)
     {
-        // الـ action الخطير ما يشتغل إلا في Development
+       
         if (!env.IsDevelopment()) return NotFound();
 
         var username = model.Username ?? string.Empty;
         var password = model.Password ?? string.Empty;
 
-        // الثغرة هنا: input اليوزر بيتحط مباشرة جوه نص الـ SQL
         var sql = $"SELECT Id, Username, Role FROM InsecureUsers WHERE Username = '{username}' AND Password = '{password}'";
 
         var result = new LoginResult
@@ -141,7 +133,7 @@ public class AccountController(
             await using var command = new SqlCommand(sql, connection);
 
             await using var reader = await command.ExecuteReaderAsync();
-            if (await reader.ReadAsync())   // أول صف بس، زي أي login عادي
+            if (await reader.ReadAsync())   
             {
                 var userOrd = reader.GetOrdinal("Username");
                 var roleOrd = reader.GetOrdinal("Role");
@@ -153,7 +145,7 @@ public class AccountController(
         }
         catch (SqlException ex)
         {
-            // مقصود: نعرض error الـ SQL Server الحقيقي (error-based injection)
+     
             result.Message = ex.Message;
         }
 
@@ -177,7 +169,7 @@ public class AccountController(
 
         result.InjectionDetected = LooksLikeInjection(model.Username, model.Password);
 
-        // ما نروح للـ DB لو الـ username فاضي
+      
         if (string.IsNullOrWhiteSpace(model.Username))
         {
             result.Message = "Please enter a username.";
@@ -212,7 +204,7 @@ public class AccountController(
         }
         catch (SqlException ex)
         {
-            // للمستخدم: رسالة عامة. للمطوّر: الخطأ الحقيقي في الـ log
+           
             logger.LogError(ex, "Secure login failed due to a database error.");
         }
 

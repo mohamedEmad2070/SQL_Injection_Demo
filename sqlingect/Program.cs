@@ -8,13 +8,12 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        // Add services to the container.
+        
         builder.Services.AddControllersWithViews();
 
         var app = builder.Build();
 
-        // Create the demo database, tables and seed users (Development only,
-        // because the insecure table/login must never exist on a real server).
+       
         if (app.Environment.IsDevelopment())
         {
             var connectionString = app.Configuration.GetConnectionString("Default")
@@ -27,7 +26,7 @@ public class Program
         if (!app.Environment.IsDevelopment())
         {
             app.UseExceptionHandler("/Home/Error");
-            // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+           
             app.UseHsts();
         }
 
